@@ -30,8 +30,8 @@ if [ ! -f "$SCRIPT_DIR/vendor/autoload.php" ]; then
     exit 1
 fi
 
-if [ ! -f "$SCRIPT_DIR/config.php" ]; then
-    echo "Error: config.php not found. Copy config.sample.php and configure it." >&2
+if [ ! -f "$SCRIPT_DIR/config/config.php" ]; then
+    echo "Error: config/config.php not found. Copy config/config.example.php and configure it." >&2
     exit 1
 fi
 
@@ -40,9 +40,9 @@ if [ ! -f "$SCRIPT_DIR/data/public_suffix_list.dat" ]; then
     exit 1
 fi
 
-# Verify config.php does not contain sample values
-if grep -q 'YOUR_HETZNER_CLOUD_API_TOKEN' "$SCRIPT_DIR/config.php"; then
-    echo "Error: config.php still contains placeholder token." >&2
+# Verify config/config.php does not contain sample values
+if grep -q 'YOUR_HETZNER_CLOUD_API_TOKEN' "$SCRIPT_DIR/config/config.php"; then
+    echo "Error: config/config.php still contains placeholder token." >&2
     exit 1
 fi
 
@@ -53,7 +53,7 @@ echo "Deploying to $REMOTE ..."
 # Sync only the files needed for production
 rclone sync "$SCRIPT_DIR/" "$REMOTE" \
     --filter="+ .htaccess" \
-    --filter="+ config.php" \
+    --filter="+ config/config.php" \
     --filter="+ data/public_suffix_list.dat" \
     --filter="+ public/**" \
     --filter="+ src/**" \
