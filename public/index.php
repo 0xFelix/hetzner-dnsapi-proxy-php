@@ -29,7 +29,7 @@ header('Content-Security-Policy: default-src \'none\'');
 header('Cache-Control: no-store');
 
 try {
-    $config = Config::load(__DIR__ . '/../config.php');
+    $config = Config::load(__DIR__ . '/../config/config.php');
 } catch (\Throwable $e) {
     error_log('Config error: ' . $e->getMessage());
     http_response_code(500);

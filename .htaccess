@@ -11,11 +11,11 @@ RewriteRule ^(.*)$ public/$1 [L]
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
-<FilesMatch "^(config\.php|config\.sample\.php|composer\.json|composer\.lock|phpstan\.neon|phpunit\.xml|deploy\.sh|AGENTS\.md|CLAUDE\.md|LICENSE|README\.md)$">
+<FilesMatch "^(composer\.json|composer\.lock|phpstan\.neon|phpunit\.xml|deploy\.sh|AGENTS\.md|CLAUDE\.md|LICENSE|README\.md)$">
     Require all denied
 </FilesMatch>
 # Block the non-web directories outright.
-RedirectMatch 404 ^/(data|src|tests|vendor)(/|$)
+RedirectMatch 404 ^/(config|data|src|tests|vendor)(/|$)
 
 # Security headers
 <IfModule mod_headers.c>

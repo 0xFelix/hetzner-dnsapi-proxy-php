@@ -37,7 +37,7 @@ composer install --no-dev
 Copy the sample config and edit it:
 
 ```sh
-cp config.sample.php config.php
+cp config/config.example.php config/config.php
 ```
 
 ### API token
@@ -47,7 +47,7 @@ grants full DNS control over your Hetzner Cloud project.
 
 ### Passwords
 
-Passwords are stored as plaintext in config.php. Since the file also contains
+Passwords are stored as plaintext in `config/config.php`. Since the file also contains
 the Hetzner API token, it must be kept secret regardless - see the security
 checklist below.
 
@@ -66,7 +66,7 @@ surface.
 
 Hostname matching is case-insensitive, so `Www.Example.com` and
 `WWW.EXAMPLE.COM` both resolve against a configured `*.example.com`. Domains
-in `config.php` are lowercased the same way.
+in `config/config.php` are lowercased the same way.
 
 Hostnames with empty labels are rejected, which includes a trailing dot
 (`www.example.com.`) and doubled dots (`www..example.com`).
@@ -132,10 +132,10 @@ return [
 
 Before deploying, verify:
 
-- [ ] `config.php` uses a real API token (not the placeholder)
+- [ ] `config/config.php` uses a real API token (not the placeholder)
 - [ ] Only needed endpoints are enabled
-- [ ] `config.php` is not committed to version control
-- [ ] The webserver does not serve `config.php` directly (the `.htaccess`
+- [ ] `config/config.php` is not committed to version control
+- [ ] The webserver does not serve `config/config.php` directly (the `.htaccess`
       files handle this for Apache)
 - [ ] The webserver does not serve `data/` (`data/.htaccess` denies it; the
       directory holds the request log, rate-limit buckets and lockout counters)
@@ -165,7 +165,7 @@ The script validates your config before uploading:
 - Rejects placeholder token
 - Checks that vendor/ and the public suffix list exist
 
-Only production files are synced (src/, public/, vendor/, data/, config.php,
+Only production files are synced (src/, public/, vendor/, data/, config/config.php,
 .htaccess). No tests, dev dependencies, or git history are uploaded.
 
 ### Manual deployment
@@ -173,7 +173,7 @@ Only production files are synced (src/, public/, vendor/, data/, config.php,
 1. Run `composer install --no-dev` locally
 2. Upload these files/directories to your webspace:
    - `.htaccess` (root)
-   - `config.php`
+   - `config/config.php`
    - `data/` (including `data/.htaccess`)
    - `public/`
    - `src/`
@@ -186,7 +186,7 @@ Only production files are synced (src/, public/, vendor/, data/, config.php,
 
 **Document root points to project root (most shared hosting):**
 The root `.htaccess` rewrites all requests into `public/`. This keeps
-`config.php`, `src/`, and `vendor/` outside the webroot.
+`config/config.php`, `src/`, and `vendor/` outside the webroot.
 
 **Document root points to `public/` (if configurable):**
 Preferred. Point your domain's document root directly to the `public/`

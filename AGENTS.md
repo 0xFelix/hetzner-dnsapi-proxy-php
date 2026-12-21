@@ -26,7 +26,7 @@ PHP DNS API proxy for Hetzner Cloud DNS, compatible with [hetzner-dnsapi-proxy](
 - `tests/Unit/` - Unit tests (no network calls)
 - `tests/Integration/` - Integration tests with mock DNS service
 - `public/` - Web root (index.php entry point, .htaccess)
-- `config.php` - Runtime config (gitignored, see config.sample.php)
+- `config/config.php` - Runtime config (gitignored, see `config/config.example.php`)
 - `data/` - Downloaded public suffix list (auto-fetched by composer),
   plus runtime state files (app.log, token_bucket.json, rate_limit.json).
   Protected by `data/.htaccess` (`Require all denied`).
@@ -71,8 +71,8 @@ entry stays on one line.
 Per-client-IP token-bucket rate limiting (`TokenBucket`) and auth-failure
 lockout (`RateLimiter`) are always enabled. Both store state via `JsonStore`,
 which holds `flock(LOCK_EX)` across the whole read-modify-write and **fails
-closed** if the state file cannot be opened. Configuration is in `config.php`
-(see `config.sample.php` for available options and defaults).
+closed** if the state file cannot be opened. Configuration is in `config/config.php`
+(see `config/config.example.php` for available options and defaults).
 
 `JsonStore` never unlinks its file; an empty map is a 0-byte file. Deleting it
 ends the lock's protection, because a process that opened the path before the
