@@ -1,9 +1,6 @@
 RewriteEngine On
 
-# Enforce HTTPS
-RewriteCond %{HTTPS} off
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
+# HTTPS check and security headers are in index.php.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php [QSA,L]
@@ -15,12 +12,3 @@ CGIPassAuth On
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
-
-# Security headers
-<IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "DENY"
-    Header set Content-Security-Policy "default-src 'none'"
-    Header set Cache-Control "no-store"
-    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-</IfModule>
