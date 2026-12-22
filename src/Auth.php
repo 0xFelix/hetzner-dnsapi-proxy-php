@@ -122,10 +122,14 @@ class Auth
      */
     private function findUser(string $username, #[\SensitiveParameter] string $password): ?array
     {
+        // Compare fixed-length hashes: hash_equals() returns early on a length
+        // mismatch, which would reveal the length of usernames and passwords.
         $match = null;
+        $usernameHash = hash('sha256', $username);
+        $passwordHash = hash('sha256', $password);
         foreach ($this->config->users as $user) {
-            $userMatch = hash_equals($user['username'], $username);
-            $passMatch = hash_equals($user['password'], $password);
+            $userMatch = hash_equals(hash('sha256', $user['username']), $usernameHash);
+            $passMatch = hash_equals(hash('sha256', $user['password']), $passwordHash);
             if ($userMatch && $passMatch) {
                 unset($user['password']);
                 $match = $user;
