@@ -16,6 +16,7 @@ use HetznerDnsapiProxy\Handler\PlainHandler;
 use HetznerDnsapiProxy\Logger;
 use HetznerDnsapiProxy\RateLimiter;
 use HetznerDnsapiProxy\Router;
+use HetznerDnsapiProxy\Sanitize;
 use HetznerDnsapiProxy\TokenBucket;
 use LKDev\HetznerCloud\HetznerAPIClient;
 
@@ -109,7 +110,7 @@ if (isset($active['directadmin'])) {
     $rateLimited['/directadmin/CMD_API_DOMAIN_POINTER'] = [$da, 'rejectRateLimited'];
 }
 
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+$path = parse_url(Sanitize::asString($_SERVER['REQUEST_URI'] ?? null), PHP_URL_PATH) ?: '/';
 if (!$tokenBucket->allow($clientIp)) {
     $log->info('rate limit exceeded for ' . $clientIp);
     if (isset($rateLimited[$path])) {
@@ -120,4 +121,4 @@ if (!$tokenBucket->allow($clientIp)) {
     }
     exit;
 }
-$router->dispatch($_SERVER['REQUEST_METHOD'], $path);
+$router->dispatch(Sanitize::asString($_SERVER['REQUEST_METHOD'] ?? null), $path);
