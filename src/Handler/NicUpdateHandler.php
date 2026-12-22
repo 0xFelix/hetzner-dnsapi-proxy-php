@@ -17,8 +17,6 @@ class NicUpdateHandler
 {
     use AuthenticatesRequests;
 
-    private const RETRY_AFTER_SECONDS = 60;
-
     public function __construct(
         private readonly Auth $auth,
         private readonly DnsServiceInterface $dns,
@@ -90,12 +88,15 @@ class NicUpdateHandler
         echo 'good ' . $ip;
     }
 
-    /** DynDNS2 response for a throttled or locked-out client. Also used by the front controller. */
+    /**
+     * DynDNS2 response for a throttled or locked-out client. Also used by the
+     * front controller. HTTP 200 like the Go project: DynDNS2 clients read the
+     * token in the body, and some ignore the body on other statuses.
+     */
     public function rejectRateLimited(): void
     {
         header('Content-Type: text/plain; charset=utf-8');
-        http_response_code(429);
-        header('Retry-After: ' . self::RETRY_AFTER_SECONDS);
+        http_response_code(200);
         echo 'abuse';
     }
 
