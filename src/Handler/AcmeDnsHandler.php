@@ -91,7 +91,8 @@ class AcmeDnsHandler
         // Prepend _acme-challenge. prefix if not already present
         if (!str_starts_with($subdomain, self::ACME_CHALLENGE_PREFIX)) {
             $subdomain = self::ACME_CHALLENGE_PREFIX . $subdomain;
-            $name = self::ACME_CHALLENGE_PREFIX . $name;
+            // Apex: name is '', so trim the dot like upstream.
+            $name = rtrim(self::ACME_CHALLENGE_PREFIX . $name, '.');
         }
 
         try {

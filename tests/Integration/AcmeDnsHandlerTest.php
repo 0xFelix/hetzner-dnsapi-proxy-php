@@ -29,7 +29,7 @@ class AcmeDnsHandlerTest extends HandlerTestCase
 
         $call = $this->dns->updateCalls[0];
         $this->assertSame('_acme-challenge.example.com', $call->fullName);
-        $this->assertSame('_acme-challenge.', $call->name);
+        $this->assertSame('_acme-challenge', $call->name);
         $this->assertSame('example.com', $call->zone);
         $this->assertSame('challenge-value', $call->value);
         $this->assertSame('TXT', $call->type);
