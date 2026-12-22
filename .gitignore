@@ -1,10 +1,9 @@
 /vendor/
+/build/
 /config/config.php
-/data/public_suffix_list.dat
-/data/app.log
-/data/rate_limit.json
-/data/token_bucket.json
-/data/app.log.1
+/deploy.env
+/data/*
+!/data/.htaccess
 .claude/
 .phpunit.result.cache
 .phpunit.cache/

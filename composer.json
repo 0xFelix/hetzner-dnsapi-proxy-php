@@ -4,7 +4,7 @@
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": ">=8.4",
+        "php": ">=8.5",
         "jeremykendall/php-domain-parser": "^6.0",
         "lkdevelopment/hetzner-cloud-php-sdk": "^3.0"
     },
@@ -24,6 +24,9 @@
         }
     },
     "config": {
+        "platform": {
+            "php": "8.5.0"
+        },
         "sort-packages": true
     },
     "scripts": {
