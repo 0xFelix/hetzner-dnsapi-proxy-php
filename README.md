@@ -76,8 +76,9 @@ Both features are always enabled and work per client IP (per /64 network for
 IPv6). Rejected requests are not logged; a new lockout is.
 
 **Token-bucket rate limiting** throttles all requests. Excess requests get
-HTTP 429 with a `Retry-After` header, plus the DynDNS2 `abuse` token in the
-body on `/nic/update`. A locked-out client gets the same response.
+HTTP 429 with a `Retry-After` header; `/nic/update` answers HTTP 200 with the
+DynDNS2 `abuse` token instead, like the Go project. A locked-out client gets
+the same response.
 
 | Option | Default | Description |
 |--------|---------|-------------|
@@ -207,7 +208,7 @@ Expected responses:
 - `400` on malformed input
 - `401` on auth failure
 - `403` on domain permission failure
-- `429` when throttled or locked out
+- `429` when throttled or locked out (`/nic/update`: `200` with `abuse`)
 
 `data/app.log` records each request. It rotates to `app.log.1` at 5 MB.
 

@@ -159,7 +159,7 @@ class NicUpdateHandlerTest extends HandlerTestCase
         $this->assertSame('badauth', $body);
     }
 
-    public function testLockedOutClientGets429WithAbuse(): void
+    public function testLockedOutClientGets200WithAbuse(): void
     {
         for ($i = 0; $i < 10; $i++) {
             $this->rateLimiter->recordFailure('127.0.0.1');
@@ -171,7 +171,7 @@ class NicUpdateHandlerTest extends HandlerTestCase
 
         [$code, $body] = $this->captureOutput([$this->handler, 'handle']);
 
-        $this->assertSame(429, $code);
+        $this->assertSame(200, $code);
         $this->assertSame('abuse', $body);
         $this->assertCount(0, $this->dns->updateCalls);
     }
@@ -180,7 +180,7 @@ class NicUpdateHandlerTest extends HandlerTestCase
     {
         [$code, $body] = $this->captureOutput([$this->handler, 'rejectRateLimited']);
 
-        $this->assertSame(429, $code);
+        $this->assertSame(200, $code);
         $this->assertSame('abuse', $body);
     }
 
