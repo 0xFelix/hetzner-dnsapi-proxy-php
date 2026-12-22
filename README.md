@@ -85,7 +85,7 @@ body on `/nic/update`. A locked-out client gets the same response.
 | `rate_limit_idle_seconds` | `600` | Seconds before idle bucket is removed |
 
 **Auth-failure lockout** locks out a client IP after repeated auth failures.
-A successful auth clears the counter.
+A successful auth does not clear the counter; failures expire after the window.
 
 | Option | Default | Description |
 |--------|---------|-------------|

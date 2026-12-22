@@ -49,8 +49,8 @@ trait AuthenticatesRequests
             return null;
         }
 
-        $this->rateLimiter->reset($clientIp);
-
+        // Failures are not cleared on success: otherwise a user could guess
+        // other users' passwords endlessly by logging in between guesses.
         return $user;
     }
 
