@@ -43,6 +43,19 @@ class IpUtilTest extends TestCase
         $this->assertSame('::ffff:192.0.2.1', IpUtil::canonicalize('::ffff:192.0.2.1'));
     }
 
+    public function testLimitKeyGroupsIpv6BySlash64(): void
+    {
+        $this->assertSame('2001:db8:1:2::/64', IpUtil::limitKey('2001:db8:1:2:3:4:5:6'));
+        $this->assertSame('2001:db8:1:2::/64', IpUtil::limitKey('2001:0db8:0001:0002::ffff'));
+    }
+
+    public function testLimitKeyKeepsIpv4AndMapsIpv4MappedToIpv4(): void
+    {
+        $this->assertSame('192.0.2.1', IpUtil::limitKey('192.0.2.1'));
+        $this->assertSame('192.0.2.1', IpUtil::limitKey('::ffff:192.0.2.1'));
+        $this->assertSame('', IpUtil::limitKey(''));
+    }
+
     public function testPassesNonAddressesThrough(): void
     {
         // Logger's '-' placeholder and anything else malformed must survive.

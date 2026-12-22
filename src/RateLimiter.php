@@ -19,6 +19,7 @@ class RateLimiter
 
     public function isBlocked(string $ip): bool
     {
+        $ip = IpUtil::limitKey($ip);
         // Fail closed: if the state file can't be opened, treat every IP as
         // blocked rather than silently disabling lockout.
         return $this->withLock(true, function (array &$data) use ($ip): bool {
@@ -44,6 +45,7 @@ class RateLimiter
     /** Record a failed attempt. Returns true if this failure triggered a lockout. */
     public function recordFailure(string $ip): bool
     {
+        $ip = IpUtil::limitKey($ip);
         // If the store is broken we can't tell whether this triggered a
         // lockout; report false. isBlocked() will already be denying requests.
         return $this->withLock(false, function (array &$data) use ($ip): bool {

@@ -72,7 +72,8 @@ Hostnames with empty labels are rejected, which includes a trailing dot
 
 ### Rate limiting and auth-failure lockout
 
-Both features are always enabled and work per client IP.
+Both features are always enabled and work per client IP (per /64 network for
+IPv6). Rejected requests are not logged; a new lockout is.
 
 **Token-bucket rate limiting** throttles all requests. Excess requests get
 HTTP 429 with a `Retry-After` header, plus the DynDNS2 `abuse` token in the
