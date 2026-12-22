@@ -1,27 +1,14 @@
+# Only needed when the document root is the project root instead of public/:
+# serves everything from public/ and blocks the rest.
 RewriteEngine On
-
-# Enforce HTTPS
-RewriteCond %{HTTPS} off
-RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-
 RewriteRule ^(.*)$ public/$1 [L]
 
 # Defense in depth: if mod_rewrite is unavailable or misconfigured, still
-# refuse to serve config, lock files, or hidden files directly.
+# refuse to serve hidden files, repo files or the non-web directories.
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
-<FilesMatch "^(composer\.json|composer\.lock|phpstan\.neon|phpunit\.xml|deploy\.sh|AGENTS\.md|CLAUDE\.md|LICENSE|README\.md)$">
+<FilesMatch "^(composer\.json|composer\.lock|phpstan\.neon|phpunit\.xml|Makefile|AGENTS\.md|CLAUDE\.md|LICENSE|README\.md)$">
     Require all denied
 </FilesMatch>
-# Block the non-web directories outright.
-RedirectMatch 404 ^/(config|data|src|tests|vendor)(/|$)
-
-# Security headers
-<IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "DENY"
-    Header set Content-Security-Policy "default-src 'none'"
-    Header set Cache-Control "no-store"
-    Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-</IfModule>
+RedirectMatch 404 ^/(bin|config|data|src|tests|vendor)(/|$)

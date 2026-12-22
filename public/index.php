@@ -22,11 +22,25 @@ use LKDev\HetznerCloud\HetznerAPIClient;
 // Restrict permissions on files we create (logs, lock files).
 umask(0077);
 
+// HTTPS only; PHP's built-in server (local development) has no TLS.
+// Refuse instead of redirecting, so a client configured with http:// fails
+// visibly instead of sending its credentials in plain text on every request.
+$https = ($_SERVER['HTTPS'] ?? '') === 'on';
+if (!$https && PHP_SAPI !== 'cli-server') {
+    http_response_code(403);
+    echo 'HTTPS required';
+    exit;
+}
+
 // Security headers
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Content-Security-Policy: default-src \'none\'');
+header('Referrer-Policy: no-referrer');
 header('Cache-Control: no-store');
+if ($https) {
+    header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+}
 
 try {
     $config = Config::load(__DIR__ . '/../config/config.php');
