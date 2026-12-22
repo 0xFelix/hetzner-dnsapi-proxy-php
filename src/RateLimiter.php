@@ -70,15 +70,6 @@ class RateLimiter
         });
     }
 
-    public function reset(string $ip): void
-    {
-        $this->withLock(false, function (array &$data) use ($ip): bool {
-            unset($data[$ip]);
-
-            return false;
-        });
-    }
-
     /**
      * Narrow a stored entry, or null if it is missing or malformed.
      *

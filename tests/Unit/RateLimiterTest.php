@@ -58,29 +58,16 @@ class RateLimiterTest extends TestCase
         $this->assertFalse($rl->isBlocked('5.6.7.8'));
     }
 
-    public function testResetClearsFailures(): void
-    {
-        $rl = new RateLimiter($this->path);
-        for ($i = 0; $i < 5; $i++) {
-            $rl->recordFailure('1.2.3.4');
-        }
-        $rl->reset('1.2.3.4');
-
-        for ($i = 0; $i < 9; $i++) {
-            $rl->recordFailure('1.2.3.4');
-        }
-        $this->assertFalse($rl->isBlocked('1.2.3.4'));
-    }
-
     public function testFileTruncatedWhenEmpty(): void
     {
-        $rl = new RateLimiter($this->path);
+        $rl = new RateLimiter($this->path, windowSeconds: 1);
         $rl->recordFailure('1.2.3.4');
         $this->assertFileExists($this->path);
 
         // The file is kept and emptied, never unlinked: removing it would let a
         // concurrent process lock a fresh inode at the same path.
-        $rl->reset('1.2.3.4');
+        sleep(1);
+        $this->assertFalse($rl->isBlocked('1.2.3.4'), 'drops the stale entry');
         $this->assertFileExists($this->path);
         $this->assertSame('', (string) file_get_contents($this->path));
     }

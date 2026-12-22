@@ -33,6 +33,11 @@ abstract class HandlerTestCase extends TestCase
                     'password' => 'secret',
                     'domains' => ['example.com', '*.example.com'],
                 ],
+                [
+                    'username' => 'bob',
+                    'password' => 'hunter2',
+                    'domains' => ['other.org'],
+                ],
             ],
         ], true) . ';');
 
