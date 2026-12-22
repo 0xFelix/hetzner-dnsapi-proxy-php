@@ -10,5 +10,5 @@
         }
     },
     "forwardPorts": [8080],
-    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y libicu-dev && sudo PHP_INI_DIR=/usr/local/etc/php docker-php-ext-install intl && composer install"
+    "postCreateCommand": "sudo apt-get update && sudo apt-get install -y libicu-dev make && sudo PHP_INI_DIR=/usr/local/etc/php docker-php-ext-install intl && make test"
 }

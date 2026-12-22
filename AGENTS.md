@@ -3,6 +3,7 @@
 - Always sign off git commits with `-s` (e.g. `git commit -s -m "..."`)
 - Use plain ASCII characters only - no em dashes, smart quotes, smileys, or other Unicode punctuation. Prefer single dashes (`-`) over em dashes.
 - Prefer conciseness and brevity in code comments, commit messages, and prose as long as it does not sacrifice clarity or context.
+- Keep it minimal: no features, options or abstractions nobody asked for.
 
 # Project
 
@@ -10,11 +11,11 @@ PHP DNS API proxy for Hetzner Cloud DNS, compatible with [hetzner-dnsapi-proxy](
 
 ## Stack
 
-- PHP >= 8.4
+- PHP >= 8.5 (Composer platform pinned to 8.5, the lowest supported)
 - `lkdevelopment/hetzner-cloud-php-sdk` v3 for Hetzner Cloud API
 - `jeremykendall/php-domain-parser` v6 for FQDN splitting
 - PHPUnit 13 for testing
-- PHPStan for static analysis
+- PHPStan (level max) and php-cs-fixer
 
 ## Layout
 
@@ -26,6 +27,9 @@ PHP DNS API proxy for Hetzner Cloud DNS, compatible with [hetzner-dnsapi-proxy](
 - `tests/Unit/` - Unit tests (no network calls)
 - `tests/Integration/` - Integration tests with mock DNS service
 - `public/` - Web root (index.php entry point, .htaccess)
+- `.htaccess` (root) - only used when the document root is the project
+  root; rewrites into `public/` and blocks the rest
+- `Makefile` - test, config check, build and deploy
 - `config/config.php` - Runtime config (gitignored, see `config/config.example.php`)
 - `data/` - Downloaded public suffix list (auto-fetched by composer),
   plus runtime state files (app.log, token_bucket.json, rate_limit.json).
@@ -33,22 +37,30 @@ PHP DNS API proxy for Hetzner Cloud DNS, compatible with [hetzner-dnsapi-proxy](
 
 ## Commands
 
-- `composer install` - Install dependencies and download public suffix list
-- `composer test` - Run all tests (PHPUnit)
-- `composer lint` - Code style check (php-cs-fixer) + static analysis (PHPStan)
+- `make test` - Install dependencies and the public suffix list if needed,
+  then `composer lint` (php-cs-fixer, PHPStan) and `composer test` (PHPUnit)
+- `make config` - Validate `config/config.php`
+- `make publish REMOTE=<rclone remote>:<path>` - Validate config, test,
+  build and deploy (`REMOTE` can also be set in the ignored `deploy.env`)
 - `composer fmt` - Apply code style fixes
 - `composer audit` - Check dependencies for security advisories
 - `vendor/bin/phpunit --testsuite Unit` - Run unit tests only
 - `vendor/bin/phpunit --testsuite Integration` - Run integration tests only
 - `php -S localhost:8080 -t public/` - Start dev server
 
-Always run `composer lint` and `composer test` before submitting changes.
+Always run `make test` before submitting changes.
 PHPStan runs at level `max`; do not lower it or add a baseline.
 
 The public suffix list is fetched by composer's install hook. It is skipped
 when the local copy is under 30 days old, and a failed download does not fail
 the install when a copy already exists. Force a refresh with
 `composer update-psl-force`.
+
+## Security headers
+
+`public/index.php` refuses plain HTTP with 403 and sends all security headers
+(CSP, X-Frame-Options, nosniff, Referrer-Policy, Cache-Control, HSTS).
+`.htaccess` files only do rewrites and access denial.
 
 ## Request handling
 
