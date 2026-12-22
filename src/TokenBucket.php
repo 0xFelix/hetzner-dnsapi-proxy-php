@@ -19,6 +19,7 @@ class TokenBucket
 
     public function allow(string $key): bool
     {
+        $key = IpUtil::limitKey($key);
         // Fail closed (deny) if the state file can't be opened - rate limiting
         // is a security control and a broken store shouldn't silently disable it.
         return $this->withLock(false, function (array &$data) use ($key): bool {

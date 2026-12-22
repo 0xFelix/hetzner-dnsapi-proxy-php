@@ -81,7 +81,8 @@ entry stays on one line.
 ## Rate limiting and lockout
 
 Per-client-IP token-bucket rate limiting (`TokenBucket`) and auth-failure
-lockout (`RateLimiter`) are always enabled. Both store state via `JsonStore`,
+lockout (`RateLimiter`) are always enabled, keyed by `IpUtil::limitKey()`
+(IPv6: per /64). Rejected requests are not logged. Both store state via `JsonStore`,
 which holds `flock(LOCK_EX)` across the whole read-modify-write and **fails
 closed** if the state file cannot be opened. Configuration is in `config/config.php`
 (see `config/config.example.php` for available options and defaults).

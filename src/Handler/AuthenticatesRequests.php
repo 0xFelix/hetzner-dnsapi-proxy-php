@@ -23,8 +23,8 @@ trait AuthenticatesRequests
      */
     private function authenticateRequest(string $tag, string $clientIp): ?array
     {
+        // Rejected requests are not logged, so a flood can't fill the disk.
         if ($this->rateLimiter->isBlocked($clientIp)) {
-            $this->log->info($tag . ': blocked request from locked out IP ' . $clientIp);
             $this->rejectRateLimited();
 
             return null;

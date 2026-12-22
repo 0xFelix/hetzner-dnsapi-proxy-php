@@ -112,7 +112,6 @@ if (isset($active['directadmin'])) {
 
 $path = parse_url(Sanitize::asString($_SERVER['REQUEST_URI'] ?? null), PHP_URL_PATH) ?: '/';
 if (!$tokenBucket->allow($clientIp)) {
-    $log->info('rate limit exceeded for ' . $clientIp);
     if (isset($rateLimited[$path])) {
         ($rateLimited[$path])();
     } else {

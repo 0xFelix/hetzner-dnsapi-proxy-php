@@ -58,6 +58,16 @@ class RateLimiterTest extends TestCase
         $this->assertFalse($rl->isBlocked('5.6.7.8'));
     }
 
+    public function testIpv6AddressesInOneSlash64ShareTheLockout(): void
+    {
+        $rl = new RateLimiter($this->path);
+        for ($i = 0; $i < 10; $i++) {
+            $rl->recordFailure('2001:db8:1:2::' . dechex($i + 1));
+        }
+        $this->assertTrue($rl->isBlocked('2001:db8:1:2:ffff::1'));
+        $this->assertFalse($rl->isBlocked('2001:db8:1:3::1'));
+    }
+
     public function testFileTruncatedWhenEmpty(): void
     {
         $rl = new RateLimiter($this->path, windowSeconds: 1);

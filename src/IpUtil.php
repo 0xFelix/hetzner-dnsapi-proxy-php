@@ -27,4 +27,22 @@ class IpUtil
 
         return $canonical === false ? $ip : $canonical;
     }
+
+    /**
+     * Key for rate limiting and lockout. IPv6 clients are grouped by /64, the
+     * usual size of one subscriber's network, so rotating addresses inside
+     * it does not get around the limits. IPv4-mapped IPv6 is one IPv4 client.
+     */
+    public static function limitKey(string $ip): string
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
+            return $ip;
+        }
+        $packed = (string) inet_pton($ip);
+        if (str_starts_with($packed, str_repeat("\0", 10) . "\xff\xff")) {
+            return (string) inet_ntop(substr($packed, 12));
+        }
+
+        return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
+    }
 }
