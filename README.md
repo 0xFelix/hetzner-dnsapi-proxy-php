@@ -219,6 +219,9 @@ composer fmt  # applies code style fixes
 php -S localhost:8080 -t public/
 ```
 
+A devcontainer (`.devcontainer/`) and CI (`.github/workflows/ci.yml`, PHP 8.5
+and 8.6) run the same `make test`; CI also runs `composer audit`.
+
 The public suffix list in `data/` is fetched by composer's install hook. It is
 skipped when the local copy is under 30 days old, and a failed download does
 not fail the install when a copy already exists. Force a refresh with
