@@ -20,16 +20,15 @@ enable what you actually use.
 
 ## Requirements
 
-- PHP >= 8.4
-- Apache with mod_rewrite
-- Composer
+- Webspace: PHP >= 8.5, Apache with mod_rewrite
+- Locally: PHP >= 8.5, Composer, make, rclone (for deploying)
 
 ## Setup
 
 ```sh
 git clone https://github.com/0xFelix/hetzner-dnsapi-proxy-php.git
 cd hetzner-dnsapi-proxy-php
-composer install --no-dev
+make test   # installs dependencies and the public suffix list, runs all checks
 ```
 
 ## Configuration
@@ -139,58 +138,51 @@ Before deploying, verify:
       files handle this for Apache)
 - [ ] The webserver does not serve `data/` (`data/.htaccess` denies it; the
       directory holds the request log, rate-limit buckets and lockout counters)
-- [ ] `composer audit --no-dev` reports no advisories
 
 ### Deploy via rclone
 
-The included `deploy.sh` script uses rclone to sync production files to a
-remote host.
-
-Prerequisites:
-- [rclone](https://rclone.org/) installed locally
-- A configured rclone remote (e.g. SFTP)
-- `composer install --no-dev` run locally
+Set up an rclone remote for your webspace once (`rclone config`, e.g. SFTP),
+then:
 
 ```sh
-./deploy.sh <rclone-remote> <remote-path>
+make publish REMOTE=myhost:/home/user/dnsapi
 ```
 
-Example:
+To avoid typing it each time, put `REMOTE=myhost:/home/user/dnsapi` into a
+file `deploy.env` (ignored by git).
 
-```sh
-./deploy.sh myhost /home/user/dnsapi
-```
+`make publish`:
 
-The script validates your config before uploading:
-- Rejects placeholder token
-- Checks that vendor/ and the public suffix list exist
+1. stops if `config/config.php` is missing or invalid (e.g. still has the
+   placeholder token); `make config` runs this check alone,
+2. runs all tests and stops if any fail,
+3. builds `build/` with the runtime files, the config, the public suffix list
+   and production dependencies only,
+4. syncs `build/` to the remote with `rclone sync`.
 
-Only production files are synced (src/, public/, vendor/, data/, config/config.php,
-.htaccess). No tests, dev dependencies, or git history are uploaded.
+Your local `config/config.php` is the source of truth: edit it and run
+`make publish`. Remote files that are not in `build/` are deleted, except
+the runtime state in `data/` (log, rate limit and lockout files).
 
-### Manual deployment
+**Upgrading from a version with `config.php` in the project root:** move it
+to `config/config.php` before deploying. The deploy removes the old file
+from the server.
 
-1. Run `composer install --no-dev` locally
-2. Upload these files/directories to your webspace:
-   - `.htaccess` (root)
-   - `config/config.php`
-   - `data/` (including `data/.htaccess`)
-   - `public/`
-   - `src/`
-   - `vendor/`
-3. Do **not** upload: `tests/`, `bin/`, `phpunit.xml`, `phpstan.neon`,
-   `.php-cs-fixer.php`, `composer.json`, `composer.lock`, `.git/`,
-   `.claude/`, `AGENTS.md`, `CLAUDE.md`, `deploy.sh`
+Without rclone, run `make build` and upload `build/` with any tool, never
+deleting the files in `data/` on the server.
 
 ### Webserver setup
 
-**Document root points to project root (most shared hosting):**
-The root `.htaccess` rewrites all requests into `public/`. This keeps
-`config/config.php`, `src/`, and `vendor/` outside the webroot.
+**Document root points to `public/` (preferred):**
+Point your domain's document root directly to the `public/` directory.
 
-**Document root points to `public/` (if configurable):**
-Preferred. Point your domain's document root directly to the `public/`
-directory. The root `.htaccess` is then not needed.
+**Document root points to the project root:**
+The root `.htaccess` rewrites all requests into `public/` and blocks the
+other directories. The downside: config, vendor and `data/` are then inside
+the web root and protected only by `.htaccess`. If it ever stops being
+applied (other hoster, nginx, `AllowOverride None`), `data/app.log` and the
+rate limit files become downloadable. `config/config.php` is executed, not
+shown.
 
 **CGI/FastCGI (common on shared hosting):**
 The `public/.htaccess` includes `CGIPassAuth On` to pass Basic Auth headers
@@ -221,11 +213,9 @@ Expected responses:
 ## Development
 
 ```sh
-composer install
-composer lint      # Code style check + PHPStan (level max)
-composer fmt       # Apply code style fixes
-composer test      # PHPUnit tests
-composer audit     # Dependency security advisories
+make test     # installs dependencies, checks code style, runs PHPStan and PHPUnit
+make config   # validates config/config.php
+composer fmt  # applies code style fixes
 php -S localhost:8080 -t public/
 ```
 
