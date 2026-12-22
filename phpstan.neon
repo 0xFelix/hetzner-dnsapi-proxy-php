@@ -1,5 +1,7 @@
 parameters:
     level: max
     paths:
+        - config/config.example.php
+        - public
         - src
         - tests
